@@ -1,3 +1,7 @@
+[![CI/CD](https://github.com/humbertodias/BennuGD64-extensions/actions/workflows/ci.yml/badge.svg)](https://github.com/humbertodias/BennuGD64-extensions/actions/workflows/ci.yml)
+![GitHub all releases](https://img.shields.io/github/downloads/humbertodias/BennuGD64-extensions/total)
+
+
 # BennuGD64 editor extensions
 
 Editor support for [BennuGD64](https://github.com/humbertodias/BennuGD64) PRG projects.
