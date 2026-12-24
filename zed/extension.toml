@@ -1,10 +1,14 @@
 id = "bennugd"
 name = "BennuGD"
-version = "0.1.0"
+version = "1.0.1"
 schema_version = 1
 authors = ["Humberto"]
-description = "BennuGD syntax highlighting, outline and debugging with bgdi-dap"
+description = "BennuGD highlighting, bgdc-lsp language features and debugging with bgdi-dap"
 repository = "https://github.com/humbertodias/zed-bennugd"
+
+[language_servers.bgdc-lsp]
+name = "bgdc-lsp"
+languages = ["BennuGD"]
 
 [debug_adapters.bennugd]
 schema_path = "debug_adapter_schemas/bennugd.json"

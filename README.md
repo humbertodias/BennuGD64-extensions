@@ -5,7 +5,7 @@ Editor support for [BennuGD64](https://github.com/humbertodias/BennuGD64) PRG pr
 | Folder | Editor | Features |
 | --- | --- | --- |
 | [`vscode/`](vscode/README.md) | VS Code | Syntax highlighting, `bgdc-lsp` language features, F5 debugging over `bgdi-dap`, attach to the web IDE |
-| [`zed/`](zed/README.md) | Zed | Syntax highlighting and outline, `bennugd` debug adapter over `bgdi-dap` |
+| [`zed/`](zed/README.md) | Zed | Syntax highlighting and outline, `bgdc-lsp` language features, `bennugd` debug adapter over `bgdi-dap` |
 
 The extensions contain no runtime. Install `bgdc`, `bgdi-debug`, `bgdi-dap` and `bgdc-lsp`
 from a [BennuGD64 release](https://github.com/humbertodias/BennuGD64/releases) (static and
@@ -46,4 +46,22 @@ CI packages both on every push and pull request. A tag publishes them as a GitHu
 
 - `bennugd64-vscode-<version>.vsix`: run `code --install-extension <file>.vsix`
 - `bennugd64-zed-<version>.zip`: extract, run **zed: install dev extension** and select
-  `zed-bennugd/` (requires Rust)
+  `zed-bennugd/` (requires Rust installed with `rustup`; see [zed/README.md](zed/README.md#rust-and-the-wasm32-wasip2-target))
+
+## Version
+
+Both extensions share one version. To change it, run from the repository
+root:
+
+```sh
+node scripts/set-version.js          # show the version in each file
+node scripts/set-version.js 1.0.2    # set every file to 1.0.2
+```
+
+It sets `vscode/package.json`, both entries of `vscode/package-lock.json`,
+the VSIX name in `vscode/README.md`, `zed/extension.toml`,
+`zed/Cargo.toml`, the `zed-bennugd` entry of `zed/Cargo.lock` and
+`tree-sitter-bennugd/tree-sitter.json`. The version must be
+`MAJOR.MINOR.PATCH`. If a file no longer holds its version where the
+script expects it, nothing is written. Commit the files, then push a tag
+with the same version to publish a release.

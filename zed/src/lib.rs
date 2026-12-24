@@ -3,18 +3,64 @@ use serde_json::Value;
 
 use zed_extension_api::{
     self as zed,
+    settings::LspSettings,
     DebugAdapterBinary,
     DebugTaskDefinition,
+    LanguageServerId,
     StartDebuggingRequestArguments,
     StartDebuggingRequestArgumentsRequest,
     Worktree,
 };
+
+const LANGUAGE_SERVER: &str = "bgdc-lsp";
 
 struct BennuGDExtension;
 
 impl zed::Extension for BennuGDExtension {
     fn new() -> Self {
         Self
+    }
+
+    // Completion, go to definition, hover, outline and errors from
+    // bgdc-lsp: the path in the lsp.bgdc-lsp.binary setting, or PATH.
+    fn language_server_command(
+        &mut self,
+        _language_server_id: &LanguageServerId,
+        worktree: &Worktree,
+    ) -> zed::Result<zed::Command> {
+        let binary = LspSettings::for_worktree(LANGUAGE_SERVER, worktree)
+            .ok()
+            .and_then(|settings| settings.binary);
+        let configured = binary
+            .as_ref()
+            .and_then(|binary| binary.path.clone())
+            .filter(|path| !path.trim().is_empty());
+        let command = match configured {
+            Some(path) => path,
+            None => worktree.which(LANGUAGE_SERVER).ok_or_else(|| {
+                "Could not find 'bgdc-lsp' on PATH. Install it with bgdc or set lsp.bgdc-lsp.binary.path in the settings.".to_string()
+            })?,
+        };
+        let mut env = worktree.shell_env();
+        if let Some(extra) = binary.as_ref().and_then(|binary| binary.env.clone()) {
+            env.extend(extra);
+        }
+        Ok(zed::Command {
+            command,
+            args: binary.and_then(|binary| binary.arguments).unwrap_or_default(),
+            env,
+        })
+    }
+
+    // compiler and mainFile, as bgdc-lsp reads them.
+    fn language_server_initialization_options(
+        &mut self,
+        _language_server_id: &LanguageServerId,
+        worktree: &Worktree,
+    ) -> zed::Result<Option<Value>> {
+        Ok(LspSettings::for_worktree(LANGUAGE_SERVER, worktree)
+            .ok()
+            .and_then(|settings| settings.initialization_options))
     }
 
     fn get_dap_binary(
