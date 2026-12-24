@@ -1,7 +1,15 @@
-# BennuGD debugger for Zed
+# BennuGD for Zed
 
-A minimal Zed debugger extension that launches `bgdi-dap` and registers the
-`bennugd` Debug Adapter Protocol adapter.
+Highlights `.prg` files, lists their processes and functions in the
+outline, and registers the `bennugd` Debug Adapter Protocol adapter, which
+launches `bgdi-dap`.
+
+Zed builds the highlighting grammar from
+[`tree-sitter-bennugd/`](../tree-sitter-bennugd/grammar.js) at the commit
+that `extension.toml` names in `[grammars.bennugd]`, using the wasi-sdk it
+downloads on first install. To try a grammar change before pushing it,
+point `repository` at a local clone with a `file://` URL and set `rev` to a
+commit of that clone.
 
 ## Requirements
 

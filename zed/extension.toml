@@ -3,8 +3,15 @@ name = "BennuGD"
 version = "0.1.0"
 schema_version = 1
 authors = ["Humberto"]
-description = "BennuGD debugging support for Zed using bgdi-dap"
+description = "BennuGD syntax highlighting, outline and debugging with bgdi-dap"
 repository = "https://github.com/humbertodias/zed-bennugd"
 
 [debug_adapters.bennugd]
 schema_path = "debug_adapter_schemas/bennugd.json"
+
+# The grammar lives in tree-sitter-bennugd/ of this repository. rev must be
+# a pushed commit that contains it.
+[grammars.bennugd]
+repository = "https://github.com/humbertodias/BennuGD64-extensions"
+rev = "90599a98f5888e24a6ab5cc9d09ef0d18a996330"
+path = "tree-sitter-bennugd"
