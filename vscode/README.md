@@ -117,10 +117,11 @@ stdout. Pair in div-ide as above, then send breakpoints and
 `grammar.json` is generated from the BennuGD64 sources: the reserved
 words of `bgdc`, and the functions, constants and predefined globals and
 locals that the core and the modules export. After adding or renaming a
-module function, regenerate it from this directory:
+module function, regenerate it, and the Zed highlights with it, from the
+repository root:
 
 ```sh
-node gen-grammar.js /path/to/BennuGD64
+node scripts/gen-syntax.js /path/to/BennuGD64
 ```
 
 ## Package and test

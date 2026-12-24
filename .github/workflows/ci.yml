@@ -14,6 +14,7 @@ concurrency:
 
 env:
   VSCE_VERSION: 4.1.1
+  TREE_SITTER_VERSION: 0.27.3
 
 jobs:
   extensions:
@@ -38,6 +39,14 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           npx --yes "@vscode/vsce@${VSCE_VERSION}" package \
             --out "$GITHUB_WORKSPACE/dist-extensions/bennugd64-vscode-${version}.vsix"
+
+      # Zed builds the committed src/parser.c; it must match grammar.js.
+      - name: Check Tree-sitter parser is up to date
+        working-directory: tree-sitter-bennugd
+        run: |
+          set -euo pipefail
+          npx --yes "tree-sitter-cli@${TREE_SITTER_VERSION}" generate --abi 14
+          git diff --exit-code -- src
 
       - name: Check Zed extension
         working-directory: zed

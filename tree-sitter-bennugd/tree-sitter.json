@@ -1,0 +1,21 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "bennugd",
+      "camelcase": "BennuGD",
+      "scope": "source.bennugd",
+      "path": ".",
+      "file-types": ["prg"],
+      "highlights": "../zed/languages/bennugd/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "BennuGD grammar for tree-sitter",
+    "links": {
+      "repository": "https://github.com/humbertodias/BennuGD64-extensions"
+    }
+  }
+}
