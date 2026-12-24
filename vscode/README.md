@@ -112,6 +112,17 @@ prints the one-time pairing code to stderr. Keep stderr separate from DAP
 stdout. Pair in div-ide as above, then send breakpoints and
 `configurationDone` after the `initialized` event.
 
+## Syntax highlighting
+
+`grammar.json` is generated from the BennuGD64 sources: the reserved
+words of `bgdc`, and the functions, constants and predefined globals and
+locals that the core and the modules export. After adding or renaming a
+module function, regenerate it from this directory:
+
+```sh
+node gen-grammar.js /path/to/BennuGD64
+```
+
 ## Package and test
 
 From this directory, with Node.js and the VS Code CLI installed, run
