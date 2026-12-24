@@ -1,0 +1,13 @@
+name = "BennuGD"
+grammar = "bennugd"
+path_suffixes = ["prg"]
+line_comments = ["// "]
+tab_size = 4
+debuggers = ["bennugd"]
+brackets = [
+    { start = "(", end = ")", close = true, newline = false },
+    { start = "[", end = "]", close = true, newline = false },
+    { start = "{", end = "}", close = true, newline = false },
+    { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment"] },
+    { start = "'", end = "'", close = true, newline = false, not_in = ["string", "comment"] },
+]
