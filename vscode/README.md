@@ -6,7 +6,7 @@ highlighting, comment toggling, bracket pairs and a launch configuration
 for the active file. Debugging requires a trusted desktop workspace.
 
 Install matching `bgdi-dap`, `bgdc` and `bgdi-debug` binaries together using the
-[build instructions](../../../doc/dap.md). The VSIX contains no runtime.
+[build instructions](https://github.com/humbertodias/BennuGD64/blob/main/doc/dap.md). The VSIX contains no runtime.
 Discovery checks the open workspace's build-static, build-shared, build-dap,
 build-unified and build directories first, then PATH and common macOS
 installation directories (including
@@ -25,7 +25,7 @@ Discovery works as for `bgdi-dap`; otherwise set **BennuGD: Server Path**
 (`bennugd.serverPath`). A file that another PRG includes is analysed
 through that PRG. If the workspace has several programs, set
 **BennuGD: Main File** (`bennugd.mainFile`). See
-[bgdc-lsp](../../../doc/lsp.md) for details and limits.
+[bgdc-lsp](https://github.com/humbertodias/BennuGD64/blob/main/doc/lsp.md) for details and limits.
 
 ## Debugging
 

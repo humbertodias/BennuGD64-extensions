@@ -1,0 +1,102 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VSCE_VERSION: 4.1.1
+
+jobs:
+  extensions:
+    name: editor-extensions
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Package VS Code extension
+        working-directory: vscode
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/dist-extensions"
+          npm ci --ignore-scripts
+          version="$(node -p "require('./package.json').version")"
+          npx --yes "@vscode/vsce@${VSCE_VERSION}" package \
+            --out "$GITHUB_WORKSPACE/dist-extensions/bennugd64-vscode-${version}.vsix"
+
+      - name: Check Zed extension
+        working-directory: zed
+        run: |
+          rustup target add wasm32-wasip2
+          cargo build --release --locked --target wasm32-wasip2
+
+      # Zed compiles dev extensions on install, so ship the tracked sources.
+      - name: Package Zed extension
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' zed/extension.toml)"
+          test -n "$version"
+          git archive --format=zip --prefix=zed-bennugd/ \
+            --output="dist-extensions/bennugd64-zed-${version}.zip" HEAD:zed
+
+      - name: Upload extensions
+        uses: actions/upload-artifact@v7
+        with:
+          name: editor-extensions
+          path: dist-extensions/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    needs: [extensions]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download editor extensions
+        uses: actions/download-artifact@v8
+        with:
+          name: editor-extensions
+          path: release-assets
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          NOTES="$(mktemp)"
+          cat > "$NOTES" <<'NOTES_EOF'
+          Editor extensions for BennuGD64. Debugging needs `bgdi-dap`, `bgdc`, and `bgdi-debug`; completion and errors need `bgdc-lsp` and `bgdc`. Get them from a [BennuGD64 release](https://github.com/humbertodias/BennuGD64/releases).
+          - **bennugd64-vscode-<version>.vsix** — VS Code; run `code --install-extension <file>.vsix`
+          - **bennugd64-zed-<version>.zip** — Zed sources; extract, run `zed: install dev extension`, and select `zed-bennugd/` (requires Rust)
+          NOTES_EOF
+          extra=()
+          # Hyphenated tags (1.0.0-rc.1) are prereleases.
+          if [[ "$TAG" == *-* ]]; then
+            extra+=(--prerelease)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file "$NOTES" "${extra[@]}"
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file "$NOTES" --generate-notes "${extra[@]}"
+          fi
+          gh release upload "$TAG" release-assets/* --clobber

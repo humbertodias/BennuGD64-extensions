@@ -5,7 +5,7 @@
   "publisher": "humbertodias",
   "version": "0.1.0",
   "dependencies": { "vscode-languageclient": "9.0.1", "ws": "8.23.4" },
-  "repository": "https://github.com/humbertodias/BennuGD64",
+  "repository": "https://github.com/humbertodias/BennuGD64-extensions",
   "engines": { "vscode": "^1.85.0" },
   "categories": ["Programming Languages", "Debuggers"],
   "main": "./extension.js",
