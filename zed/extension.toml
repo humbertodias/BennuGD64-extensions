@@ -1,6 +1,6 @@
 id = "bennugd"
 name = "BennuGD"
-version = "0.1.0"
+version = "1.0.1"
 schema_version = 1
 authors = ["Humberto"]
 description = "BennuGD highlighting, bgdc-lsp language features and debugging with bgdi-dap"

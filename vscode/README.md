@@ -71,7 +71,7 @@ Step the active process. Use div-ide for snapshot management, profiling
 and visual debugging. Disconnect from either client to leave the game in
 div-ide. To reconnect, start a fresh attach session.
 
-With version 0.3.0 and a matching web editor, use the native debugger panels:
+With version 1.0.1 and a matching web editor, use the native debugger panels:
 
 - **Variables** supports editing numeric values, strings, fields and array
   elements, except read-only VM locals. **Break on Value Change** sets a
@@ -131,7 +131,7 @@ From this directory, with Node.js and the VS Code CLI installed, run
 ```sh
 npm ci --ignore-scripts
 npx @vscode/vsce package
-code --install-extension bennugd64-0.3.0.vsix
+code --install-extension bennugd64-1.0.1.vsix
 ```
 
 To run the extension host test, put the three tools on PATH and use a
