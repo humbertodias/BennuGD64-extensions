@@ -28,6 +28,61 @@
         "type": "string"
       }
     },
+    "stopOnEntry": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pause on the first statement."
+    },
+    "remote": {
+      "type": "object",
+      "required": [
+        "ssh"
+      ],
+      "additionalProperties": false,
+      "description": "Run the game on another machine over SSH. The PRG is compiled locally.",
+      "properties": {
+        "ssh": {
+          "type": "string",
+          "description": "SSH destination, such as user@host or a Host from ~/.ssh/config."
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra ssh arguments, such as [\"-p\", \"2222\"]. Use absolute paths; there is no shell expansion."
+        },
+        "directory": {
+          "type": "string",
+          "description": "Remote directory for the files, kept after the session. Defaults to a temporary directory that is removed."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "."
+          ],
+          "description": "Paths relative to cwd to upload."
+        },
+        "interpreter": {
+          "type": "string",
+          "description": "Remote bgdi-debug command. Defaults to bgdi-debug on the remote PATH."
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Environment variables for the game, such as DISPLAY."
+        },
+        "command": {
+          "type": "string",
+          "description": "Local ssh executable. Defaults to ssh."
+        }
+      }
+    },
     "webRoot": {
       "type": "string",
       "description": "Root directory used by the div-ide attach workflow."

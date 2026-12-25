@@ -119,6 +119,60 @@ debug adapter settings or use the `adapterPath` field in `.zed/debug.json`:
 }
 ```
 
+## Debug on another machine
+
+Add a `remote` object to a launch configuration to run the game on another
+machine, such as a Linux PC or a Raspberry Pi, over SSH:
+
+```json
+{
+  "label": "Debug on remote machine",
+  "adapter": "bennugd",
+  "request": "launch",
+  "program": "$ZED_FILE",
+  "cwd": "$ZED_WORKTREE_ROOT",
+  "stopOnEntry": true,
+  "remote": {
+    "ssh": "user@host",
+    "interpreter": "/home/user/BennuGD64/build-static/core/bgdi/src/bgdi-debug",
+    "env": { "DISPLAY": ":0" }
+  }
+}
+```
+
+Requirements:
+
+- Key-based SSH login. The adapter runs ssh with `BatchMode=yes`, so it
+  cannot ask for a password. `ssh -o BatchMode=yes user@host true` must
+  succeed without a prompt, and the host key must already be known.
+- `ssh` and `tar` on this machine; POSIX `sh`, `tar` and `mktemp` on the
+  remote one.
+- A `bgdi-debug` on the remote machine built from the same BennuGD64
+  version as the local `bgdc`, so it loads the DCB.
+- A `bgdi-dap` with remote support (BennuGD64 after PR #52).
+
+Each launch compiles the PRG here, uploads the files of `cwd` and starts a
+fresh game: the VM state does not carry over between sessions. Breakpoints
+use the local source paths. Stopping the session or losing the SSH
+connection ends the remote game and removes its temporary directory. To
+show the window on the remote desktop, keep a user logged in there and set
+`DISPLAY`, or `WAYLAND_DISPLAY` and `XDG_RUNTIME_DIR`, in `env`; without a
+desktop use `"SDL_VIDEO_DRIVER": "dummy"`. `embedded` is not supported. List
+only what the game reads in `files` to keep uploads small.
+
+| Property | Meaning |
+| --- | --- |
+| `ssh` | Required. Destination, such as `user@host` or a `Host` from `~/.ssh/config`. |
+| `options` | Extra ssh arguments, such as `["-p", "2222", "-i", "/Users/me/.ssh/id_game"]`. Use absolute paths; `~` is not expanded. |
+| `directory` | Remote directory for the files, kept after the session. Defaults to a temporary directory that is removed. |
+| `files` | Paths relative to `cwd` to upload. Defaults to `["."]`. |
+| `interpreter` | Remote `bgdi-debug`. Defaults to `bgdi-debug` on the remote PATH, which a non-interactive ssh session may not include; prefer an absolute path. |
+| `env` | Environment variables for the game. |
+| `command` | Local ssh executable. Defaults to `ssh`. |
+
+See [Remote launch over SSH](https://github.com/humbertodias/BennuGD64/blob/main/doc/dap.md#remote-launch-over-ssh)
+for details.
+
 ## Current scope and limitations
 
 This package ports the core DAP launch/attach registration only. It does not

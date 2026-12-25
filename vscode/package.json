@@ -61,13 +61,33 @@
             "stopOnEntry": { "type": "boolean", "default": false },
             "args": { "type": "array", "items": { "type": "string" } },
             "compiler": { "type": "string", "description": "Path to bgdc." },
-            "interpreter": { "type": "string", "description": "Path to bgdi-debug." }
+            "interpreter": { "type": "string", "description": "Path to bgdi-debug." },
+            "remote": {
+              "type": "object", "required": ["ssh"], "additionalProperties": false,
+              "description": "Run the game on another machine over SSH. The PRG is compiled locally.",
+              "properties": {
+                "ssh": { "type": "string", "description": "SSH destination, such as user@host or a Host from ~/.ssh/config." },
+                "options": { "type": "array", "items": { "type": "string" }, "description": "Extra ssh arguments, such as [\"-p\", \"2222\"]. Use absolute paths; there is no shell expansion." },
+                "directory": { "type": "string", "description": "Remote directory for the files, kept after the session. Defaults to a temporary directory that is removed." },
+                "files": { "type": "array", "items": { "type": "string" }, "default": ["."], "description": "Paths relative to cwd to upload." },
+                "interpreter": { "type": "string", "description": "Remote bgdi-debug command. Defaults to bgdi-debug on the remote PATH." },
+                "env": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Environment variables for the game, such as DISPLAY." },
+                "command": { "type": "string", "description": "Local ssh executable. Defaults to ssh." }
+              }
+            }
           }
         }
       },
       "configurationSnippets": [{
         "label": "BennuGD64: Attach to div-ide in browser",
         "body": { "type": "bennugd", "request": "attach", "name": "Attach to div-ide" }
+      }, {
+        "label": "BennuGD64: Launch on another machine over SSH",
+        "body": {
+          "type": "bennugd", "request": "launch", "name": "Debug on remote machine",
+          "program": "^\"\\${file}\"", "cwd": "^\"\\${fileDirname}\"", "stopOnEntry": true,
+          "remote": { "ssh": "user@host", "interpreter": "/absolute/path/to/bgdi-debug", "env": { "DISPLAY": ":0" } }
+        }
       }],
       "initialConfigurations": [{
         "type": "bennugd", "request": "launch", "name": "Debug current PRG", "program": "${file}"
