@@ -83,6 +83,17 @@
         }
       }
     },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "Attach over TCP to a game started with bgdi-debug --debug --listen <port>."
+    },
+    "host": {
+      "type": "string",
+      "default": "127.0.0.1",
+      "description": "Address of the game for a TCP attach."
+    },
     "webRoot": {
       "type": "string",
       "description": "Root directory used by the div-ide attach workflow."

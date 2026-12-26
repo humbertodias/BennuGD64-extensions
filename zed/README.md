@@ -97,13 +97,20 @@ Create `.zed/debug.json` in your BennuGD project:
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
-    "label": "Attach to div-ide",
+    "label": "Attach to bgdi-debug",
     "adapter": "bennugd",
     "request": "attach",
-    "webRoot": "$ZED_WORKTREE_ROOT"
+    "port": 4711,
+    "cwd": "$ZED_WORKTREE_ROOT"
   }
 ]
 ```
+
+The attach configuration connects to a game started with
+`bgdi-debug --debug --listen 4711 main.dcb` (Linux and macOS), from a
+terminal, a script or another machine. Set `cwd` to the folder the DCB was
+compiled from. Disconnecting leaves the game running and listening again;
+stopping ends it. See [Attach over TCP](https://github.com/humbertodias/BennuGD64/blob/main/doc/dap.md#attach-over-tcp).
 
 If Zed cannot find `bgdi-dap` through `PATH`, configure its full path in the
 debug adapter settings or use the `adapterPath` field in `.zed/debug.json`:
@@ -179,11 +186,9 @@ This package ports the core DAP launch/attach registration only. It does not
 yet port the VS Code-specific `bennugd.attachBrowser` command, active-editor
 auto-detection, clipboard pairing prompt, or the `web-attach.js` helper.
 
-In particular, the `attach` configuration currently starts `bgdi-dap` just
-like `launch`; the adapter itself must implement the attach request. The
-VS Code implementation's separate `web-attach.js --vscode` path needs a
-Zed-compatible helper or a change to `bgdi-dap` before the div-ide pairing
-workflow can be considered equivalent.
+The `attach` configuration starts `bgdi-dap`, which attaches over TCP to
+`bgdi-debug --listen`. Attaching to div-ide in the browser needs the VS Code
+`web-attach.js --vscode` helper, which has no Zed equivalent yet.
 
 ## Build notes
 

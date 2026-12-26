@@ -107,6 +107,44 @@ only what the game reads in `files` to keep uploads small.
 See [Remote launch over SSH](https://github.com/humbertodias/BennuGD64/blob/main/doc/dap.md#remote-launch-over-ssh)
 for details.
 
+## Attach to a running game over TCP
+
+Start the game yourself, for example from a terminal, a script or on another
+machine, with a `bgdi-debug` that supports `--listen` (Linux and macOS):
+
+```sh
+bgdc -g main.prg
+bgdi-debug --debug --listen 4711 main.dcb
+```
+
+The game waits for a debugger before it starts. With `--listen-nowait`
+it starts at once and you can attach later. Then add the snippet
+**BennuGD64: Attach to bgdi-debug over TCP** to `.vscode/launch.json`:
+
+```json
+{
+  "type": "bennugd",
+  "request": "attach",
+  "name": "Attach to bgdi-debug",
+  "port": 4711,
+  "cwd": "${workspaceFolder}"
+}
+```
+
+| Property | Meaning |
+| --- | --- |
+| `port` | Required. The port given to `--listen`. |
+| `host` | Address of the game. Defaults to `127.0.0.1`. |
+| `cwd` | Folder the DCB was compiled from. Defaults to the workspace folder. |
+| `stopOnEntry` | Pause when attaching. |
+
+The debugger panels work as in a launch. **Disconnect** leaves the game
+running and listening on the same port, so you can attach again; **Stop**
+ends it. For a game on another device, keep it listening on `127.0.0.1`
+and forward the port with `ssh -L 4711:127.0.0.1:4711 user@host`, or listen
+on its network address only on a network you trust: the connection has no
+authentication. See [Attach over TCP](https://github.com/humbertodias/BennuGD64/blob/main/doc/dap.md#attach-over-tcp).
+
 ## Attach to a browser game
 
 1. Open the same game folder in VS Code and the web version of div-ide.
@@ -144,6 +182,7 @@ With version 1.0.1 and a matching web editor, use the native debugger panels:
   available undo history and verified replay. It does not repeat log output.
 
 For a different source root use this configuration in `.vscode/launch.json`.
+A browser attach has no `port`.
 
 ```json
 {

@@ -89,6 +89,10 @@ function activate(context) {
         },
         resolveDebugConfigurationWithSubstitutedVariables(folder, config) {
             const root = folder?.uri.fsPath;
+            if (config.request === 'attach' && config.port !== undefined) {
+                config.cwd = path.resolve(root || process.cwd(), config.cwd || '.');
+                return config;
+            }
             if (config.request === 'attach') {
                 config.webRoot = path.resolve(root || process.cwd(), config.webRoot || '.');
                 return config;
@@ -122,7 +126,8 @@ function activate(context) {
         vscode.debug.registerDebugConfigurationProvider('bennugd', provider),
         vscode.debug.registerDebugAdapterDescriptorFactory('bennugd', {
             createDebugAdapterDescriptor(session) {
-                if (session.configuration.request === 'attach')
+                // An attach with a port goes to bgdi-debug --listen through bgdi-dap.
+                if (session.configuration.request === 'attach' && session.configuration.port === undefined)
                     return new vscode.DebugAdapterExecutable(process.execPath,
                         [context.asAbsolutePath('web-attach.js'), '--vscode'],
                         {env: {ELECTRON_RUN_AS_NODE: '1'}});
