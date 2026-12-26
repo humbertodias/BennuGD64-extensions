@@ -50,6 +50,10 @@
       "configurationAttributes": {
         "attach": {
           "properties": {
+            "port": { "type": "number", "description": "Attach over TCP to a game started with bgdi-debug --debug --listen <port>. Without a port, attach to div-ide in the browser." },
+            "host": { "type": "string", "default": "127.0.0.1", "description": "Address of the game for a TCP attach." },
+            "cwd": { "type": "string", "default": "${workspaceFolder}", "description": "Folder the game's DCB was compiled from, for a TCP attach. Relative source paths resolve against it." },
+            "stopOnEntry": { "type": "boolean", "default": false, "description": "Pause when attaching over TCP." },
             "webRoot": { "type": "string", "default": "${workspaceFolder}", "description": "Local directory matching the game root in div-ide." }
           }
         },
@@ -79,6 +83,12 @@
         }
       },
       "configurationSnippets": [{
+        "label": "BennuGD64: Attach to bgdi-debug over TCP",
+        "body": {
+          "type": "bennugd", "request": "attach", "name": "Attach to bgdi-debug",
+          "port": 4711, "cwd": "^\"\\${workspaceFolder}\""
+        }
+      }, {
         "label": "BennuGD64: Attach to div-ide in browser",
         "body": { "type": "bennugd", "request": "attach", "name": "Attach to div-ide" }
       }, {
